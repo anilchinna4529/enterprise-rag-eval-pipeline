@@ -1,0 +1,16 @@
+name: Evaluation / Feature Request
+description: Propose a new vector backend, ingestion parser, or RAGAS/LangSmith metric.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Design
+    validations:
+      required: true

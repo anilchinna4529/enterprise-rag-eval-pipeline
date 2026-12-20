@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local vector stores & data
+data/vectorstore/
+*.faiss
+*.pkl
+chroma_db/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

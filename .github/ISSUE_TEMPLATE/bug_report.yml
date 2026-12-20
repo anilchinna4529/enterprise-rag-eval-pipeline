@@ -1,0 +1,23 @@
+name: Bug Report
+description: Report a retrieval, grounding, RBAC, or evaluation issue.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Summarize the issue using synthetic data only (never paste real PII or client docs).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true

@@ -1,0 +1,7 @@
+{"question": "What is the one-time home office stipend for eligible remote employees?", "user_groups": ["all_employees"], "expected_source": "hr_remote_work_policy.md", "expected_keywords": ["750", "stipend"], "should_refuse": false}
+{"question": "What are the core collaboration hours for remote teams?", "user_groups": ["all_employees"], "expected_source": "hr_remote_work_policy.md", "expected_keywords": ["10:00", "3:00"], "should_refuse": false}
+{"question": "What is the daily meal per diem for business travel?", "user_groups": ["finance"], "expected_source": "finance_expense_policy.md", "expected_keywords": ["75", "meal"], "should_refuse": false}
+{"question": "Who approves expenses above $5,000?", "user_groups": ["finance"], "expected_source": "finance_expense_policy.md", "expected_keywords": ["CFO"], "should_refuse": false}
+{"question": "How often must service API keys be rotated?", "user_groups": ["engineering"], "expected_source": "security_access_policy.md", "expected_keywords": ["90", "days"], "should_refuse": false}
+{"question": "What is the daily meal per diem for business travel?", "user_groups": ["all_employees"], "expected_source": null, "expected_keywords": [], "should_refuse": true}
+{"question": "What is our corporate helicopter leasing allowance?", "user_groups": ["all_employees"], "expected_source": null, "expected_keywords": [], "should_refuse": true}

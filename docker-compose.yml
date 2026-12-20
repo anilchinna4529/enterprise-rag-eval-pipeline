@@ -1,0 +1,14 @@
+services:
+  rag-api:
+    build: .
+    container_name: enterprise-rag-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    environment:
+      - LLM_PROVIDER=mock
+      - VECTOR_STORE_BACKEND=local_memory
+    volumes:
+      - ./sample_data:/app/sample_data:ro
+    restart: unless-stopped
