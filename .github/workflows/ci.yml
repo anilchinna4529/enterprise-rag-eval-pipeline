@@ -22,13 +22,14 @@ jobs:
           pip install fastapi uvicorn pydantic pydantic-settings python-multipart pytest httpx ruff
 
       - name: Lint with ruff
-        run: ruff check src tests eval
+        run: ruff check --select E,F,W src tests eval
 
       - name: Run unit & API tests
         env:
           LLM_PROVIDER: mock
           VECTOR_STORE_BACKEND: local_memory
-        run: pytest -v
+          PYTHONPATH: .
+        run: python -m pytest -v
 
       - name: Run ground-truth RAG regression check
         env:
