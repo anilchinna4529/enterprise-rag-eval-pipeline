@@ -117,3 +117,12 @@ enterprise-rag-eval-pipeline/
 - Enforcing RBAC at the retrieval query layer eliminates an entire class of post-generation leakage bugs compared to prompt-only access instructions.
 - Separating retrieval hit-rate, answer faithfulness, and explicit refusal accuracy in CI catches regressions immediately whenever chunk size, overlap, or system prompts change.
 - Providing a deterministic offline mode makes RAG repositories reliably testable in GitHub Actions without exposing paid API keys.
+
+## Status & Roadmap
+
+- **Status:** Active (`v0.1.0`) — CI-gated on every push and pull request.
+- **Roadmap:** `v0.2` adds pluggable FAISS/Chroma adapters, live RAGAS faithfulness scoring, and CI latency budgets.
+
+## Contributors
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and our [`good first issue`](https://github.com/kumarbetha/enterprise-rag-eval-pipeline/labels/good%20first%20issue) tasks. Contributors are credited here and in release notes upon merge.
