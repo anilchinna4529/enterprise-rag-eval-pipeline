@@ -67,3 +67,12 @@ def test_pii_redacted_before_rag_response() -> None:
         data = resp.json()
         assert data["redacted_entities"].get("EMAIL") == 1
         assert "750" in data["answer"]
+
+
+def test_pii_redaction_masks_ipv4_addresses() -> None:
+    raw = "Client IP 192.168.1.10 connected (invalid 999.999.999.999 ignored)."
+    result = redact_pii(raw)
+    assert "192.168.1.10" not in result.text
+    assert "[REDACTED_IPV4]" in result.text
+    assert "999.999.999.999" in result.text
+    assert result.redacted_counts["IPV4"] == 1

@@ -9,6 +9,12 @@ _PII_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("CREDIT_CARD", re.compile(r"\b(?:\d{4}[- ]?){3}\d{4}\b")),
     ("PHONE", re.compile(r"(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}\b")),
     ("EMP_ID", re.compile(r"\bEMP-\d{5,8}\b")),
+    (
+        "IPV4",
+        re.compile(
+            r"\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b"
+        ),
+    ),
 ]
 
 
