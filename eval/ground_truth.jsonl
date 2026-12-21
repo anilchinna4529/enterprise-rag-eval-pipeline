@@ -5,3 +5,8 @@
 {"question": "How often must service API keys be rotated?", "user_groups": ["engineering"], "expected_source": "security_access_policy.md", "expected_keywords": ["90", "days"], "should_refuse": false}
 {"question": "What is the daily meal per diem for business travel?", "user_groups": ["all_employees"], "expected_source": null, "expected_keywords": [], "should_refuse": true}
 {"question": "What is our corporate helicopter leasing allowance?", "user_groups": ["all_employees"], "expected_source": null, "expected_keywords": [], "should_refuse": true}
+{"question": "How many days per week may full-time employees work remotely after onboarding?", "user_groups": ["all_employees"], "expected_source": "hr_remote_work_policy.md", "expected_keywords": ["3 days per week", "manager approval"], "should_refuse": false}
+{"question": "When must home office stipend receipts be submitted?", "user_groups": ["all_employees"], "expected_source": "hr_remote_work_policy.md", "expected_keywords": ["receipts", "60 days of purchase"], "should_refuse": false}
+{"question": "How often are role-based access permissions reviewed?", "user_groups": ["engineering"], "expected_source": "security_access_policy.md", "expected_keywords": ["quarterly", "engineering leads"], "should_refuse": false}
+{"question": "How often are role-based access permissions reviewed?", "user_groups": ["finance"], "expected_source": null, "expected_keywords": [], "should_refuse": true}
+{"question": "What is the pet insurance reimbursement cap?", "user_groups": ["all_employees"], "expected_source": null, "expected_keywords": [], "should_refuse": true}
