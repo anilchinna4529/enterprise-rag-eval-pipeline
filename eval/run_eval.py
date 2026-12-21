@@ -58,17 +58,70 @@ def compute_metrics(service: RagService, dataset_path: Path) -> dict[str, float]
     }
 
 
-def main() -> int:
+def format_markdown_summary(
+    metrics: dict[str, float],
+    *,
+    min_hit_rate: float = 0.80,
+    min_faithfulness: float = 0.80,
+) -> str:
+    """Format evaluation metrics as a Markdown table for CI logs or PR comments."""
+    rows = [
+        (
+            "Retrieval Hit Rate",
+            f"{metrics['retrieval_hit_rate']:.2%}",
+            f">= {min_hit_rate:.2%}",
+            "PASS" if metrics["retrieval_hit_rate"] >= min_hit_rate else "FAIL",
+        ),
+        (
+            "Answer Faithfulness",
+            f"{metrics['answer_faithfulness']:.2%}",
+            f">= {min_faithfulness:.2%}",
+            "PASS" if metrics["answer_faithfulness"] >= min_faithfulness else "FAIL",
+        ),
+        (
+            "Refusal Accuracy",
+            f"{metrics['refusal_accuracy']:.2%}",
+            ">= 100.00%",
+            "PASS" if metrics["refusal_accuracy"] >= 1.0 else "FAIL",
+        ),
+    ]
+    lines = [
+        f"### RAG Evaluation Summary ({int(metrics['total_cases'])} cases)",
+        "",
+        "| Metric | Score | Threshold | Status |",
+        "| --- | ---: | ---: | :---: |",
+    ]
+    for name, score, threshold, status in rows:
+        lines.append(f"| {name} | {score} | {threshold} | {status} |")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate RAG retrieval and grounding quality.")
     parser.add_argument("--min-hit-rate", type=float, default=0.80)
     parser.add_argument("--min-faithfulness", type=float, default=0.80)
-    args = parser.parse_args()
+    parser.add_argument(
+        "--format",
+        choices=("json", "markdown"),
+        default="json",
+        help="Output format for evaluation metrics (default: json).",
+    )
+    args = parser.parse_args(argv)
 
     service = RagService(settings=settings)
     service.ingest_directory(SAMPLE_DATA_DIR, group_map=GROUP_MAP)
 
     metrics = compute_metrics(service, GROUND_TRUTH_PATH)
-    print(json.dumps(metrics, indent=2))
+    if args.format == "markdown":
+        print(
+            format_markdown_summary(
+                metrics,
+                min_hit_rate=args.min_hit_rate,
+                min_faithfulness=args.min_faithfulness,
+            )
+        )
+    else:
+        print(json.dumps(metrics, indent=2))
 
     if (
         metrics["retrieval_hit_rate"] < args.min_hit_rate
