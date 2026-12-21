@@ -69,6 +69,14 @@ python -m eval.run_eval
 uvicorn src.api:app --reload
 ```
 
+### Optional local Chroma store
+
+Set `VECTOR_STORE_BACKEND=chroma` and choose a writable `CHROMA_PERSIST_DIR`
+(default `./chroma_db`). Ingest the sample documents into the new store.
+Chroma downloads its default embedding model on first use. Retrieval filters
+by group before ranking and returns cosine similarities. Keep `local_memory`
+for the offline evaluation.
+
 ### Docker Compose
 ```bash
 cp .env.example .env

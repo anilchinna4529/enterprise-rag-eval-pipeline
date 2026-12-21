@@ -64,7 +64,9 @@ def _extract_best_sentences(query: str, chunks: list[tuple[DocumentChunk, float]
 class RagService:
     def __init__(self, settings: Settings, store: VectorStoreBackend | None = None) -> None:
         self.settings = settings
-        self.store = store or build_vector_store(settings.vector_store_backend)
+        self.store = store or build_vector_store(
+            settings.vector_store_backend, chroma_persist_dir=settings.chroma_persist_dir
+        )
 
     def ingest_file(
         self,
