@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from collections import Counter
+from collections.abc import Iterable
 import math
 import re
 from typing import Any
@@ -82,26 +83,79 @@ class InMemoryVectorStore(VectorStoreBackend):
         return scored[:top_k]
 
     def list_sources(self) -> list[dict[str, Any]]:
-        seen: dict[str, dict[str, Any]] = {}
-        for chunk, _ in self._records:
-            source = chunk.metadata["source"]
-            if source not in seen:
-                seen[source] = {
-                    "source": source,
-                    "access_group": chunk.metadata.get("access_group", "all_employees"),
-                    "date": chunk.metadata.get("date"),
-                    "chunks": 0,
-                }
-            seen[source]["chunks"] += 1
-        return list(seen.values())
+        return _source_counts(chunk.metadata for chunk, _ in self._records)
 
 
-def build_vector_store(backend: str) -> VectorStoreBackend:
+def _source_counts(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    seen: dict[str, dict[str, Any]] = {}
+    for metadata in records:
+        source = metadata["source"]
+        if source not in seen:
+            seen[source] = {
+                "source": source,
+                "access_group": metadata.get("access_group", "all_employees"),
+                "date": metadata.get("date"),
+                "chunks": 0,
+            }
+        seen[source]["chunks"] += 1
+    return list(seen.values())
+
+
+class ChromaVectorStore(VectorStoreBackend):
+    """Local persistent collection with access filtering before nearest-neighbor ranking."""
+
+    def __init__(self, persist_dir: str = "./chroma_db") -> None:
+        import chromadb
+
+        client = chromadb.PersistentClient(path=persist_dir)
+        self._collection = client.get_or_create_collection(
+            name="policy_chunks", metadata={"hnsw:space": "cosine"}
+        )
+
+    def add_chunks(self, chunks: list[DocumentChunk]) -> int:
+        if not chunks:
+            return 0
+        self._collection.upsert(
+            ids=[chunk.chunk_id for chunk in chunks],
+            documents=[chunk.text for chunk in chunks],
+            metadatas=[{"access_group": "all_employees", **chunk.metadata} for chunk in chunks],
+        )
+        return len(chunks)
+
+    def search(
+        self, query: str, user_groups: set[str], top_k: int = 4,
+    ) -> list[tuple[DocumentChunk, float]]:
+        if top_k <= 0:
+            return []
+        allowed = user_groups | {"all_employees"}
+        result = self._collection.query(
+            query_texts=[query],
+            n_results=top_k,
+            where={"access_group": {"$in": sorted(allowed)}},
+            include=["documents", "metadatas", "distances"],
+        )
+        matches = []
+        for chunk_id, text, metadata, distance in zip(
+            result["ids"][0], result["documents"][0],
+            result["metadatas"][0], result["distances"][0], strict=True,
+        ):
+            if metadata and metadata.get("access_group") in allowed:
+                # The service applies its relevance threshold to cosine similarity.
+                matches.append((DocumentChunk(chunk_id, text, metadata), 1.0 - distance))
+        return matches
+
+    def list_sources(self) -> list[dict[str, Any]]:
+        return _source_counts(self._collection.get(include=["metadatas"])["metadatas"])
+
+
+def build_vector_store(backend: str, *, chroma_persist_dir: str = "./chroma_db") -> VectorStoreBackend:
     """Factory supporting pluggable enterprise vector backends."""
     normalized = backend.lower()
     if normalized == "local_memory":
         return InMemoryVectorStore()
-    if normalized in {"faiss", "chroma", "pinecone", "azure_ai_search"}:
+    if normalized == "chroma":
+        return ChromaVectorStore(chroma_persist_dir)
+    if normalized in {"faiss", "pinecone", "azure_ai_search"}:
         raise NotImplementedError(
             f"Backend '{normalized}' requires provider credentials and optional SDK setup. "
             "Set VECTOR_STORE_BACKEND=local_memory for offline/CI execution."
