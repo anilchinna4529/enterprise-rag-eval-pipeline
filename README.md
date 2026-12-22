@@ -58,6 +58,9 @@ Production deployments can enable `LANGSMITH_TRACING=true` and run RAGAS faithfu
 
 ## Getting Started
 
+For hosted model configuration and optional tracing, see the
+[OpenAI and Azure OpenAI setup guide](docs/llm-providers.md).
+
 ### Local Run (No API Keys Required)
 ```bash
 git clone https://github.com/kumarbetha/enterprise-rag-eval-pipeline.git
